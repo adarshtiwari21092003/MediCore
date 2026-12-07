@@ -10,6 +10,15 @@ import { pool } from './db';
 import { auth, allow, audit, Role } from './security';
 
 export const app = express();
+const getJwtSecret = (): string => {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+
+  return secret;
+};
 
 app.use(helmet());
 app.use(cors({ origin: true }));
@@ -66,7 +75,7 @@ app.post('/api/v1/auth/login', asyncRoute(async (req, res) => {
 
   const token = jwt.sign(
     payload,
-    process.env.JWT_SECRET || 'unsafe-local-secret',
+    getJwtSecret(),
     { expiresIn: 3600 }
   );
 
@@ -157,7 +166,7 @@ app.post('/api/v1/auth/register', asyncRoute(async (req, res) => {
         role: 'patient' as Role,
         patientId
       },
-      process.env.JWT_SECRET || 'unsafe-local-secret',
+      getJwtSecret(),
       { expiresIn: 3600 }
     );
 

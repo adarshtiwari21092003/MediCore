@@ -23,4 +23,17 @@ async function seed() {
   }
 }
 const port = Number(process.env.PORT || 4000);
-seed().then(()=>app.listen(port,()=>console.log(`MediCore API listening on ${port}`))).catch(e=>{console.error('Startup failed',e);process.exit(1);});
+const start = async () => {
+  if (process.env.SEED_DEMO_DATA !== 'false') {
+    await seed();
+  }
+
+  app.listen(port, () => {
+    console.log(`MediCore API listening on ${port}`);
+  });
+};
+
+start().catch(e => {
+  console.error('Startup failed', e);
+  process.exit(1);
+});
