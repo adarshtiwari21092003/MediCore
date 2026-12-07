@@ -1,0 +1,89 @@
+openapi: 3.0.3
+info:
+  title: MediCore API
+  version: 1.0.0
+  description: Educational API for synthetic hospital operations records.
+servers:
+  - url: http://localhost:4000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      security: []
+      summary: Authenticate demo user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string, minLength: 8}
+      responses:
+        '200': {description: JWT and user profile}
+        '401': {description: Invalid credentials}
+  /patients:
+    get:
+      summary: List patients
+      responses:
+        '200': {description: Paginated patient records}
+        '403': {description: Role not permitted}
+    post:
+      summary: Register a patient
+      responses:
+        '201': {description: Patient created}
+        '400': {description: Validation error}
+  /appointments:
+    get:
+      summary: List appointments
+      responses:
+        '200': {description: Paginated appointments}
+    post:
+      summary: Book appointment; overlapping provider bookings return 409
+      responses:
+        '201': {description: Appointment created}
+        '409': {description: Appointment conflict}
+  /encounters:
+    post:
+      summary: Create encounter
+      responses:
+        '201': {description: Encounter created}
+  /prescriptions:
+    post:
+      summary: Create prescription draft
+      responses:
+        '201': {description: Prescription created}
+  /lab-orders:
+    post:
+      summary: Create laboratory order
+      responses:
+        '201': {description: Lab order created}
+  /lab-results:
+    post:
+      summary: Record laboratory result
+      responses:
+        '201': {description: Result recorded}
+  /invoices:
+    post:
+      summary: Create invoice
+      responses:
+        '201': {description: Invoice created}
+  /consents:
+    post:
+      summary: Record consent decision
+      responses:
+        '201': {description: Consent recorded}
+  /audit-logs:
+    get:
+      summary: Read audit history (admin only)
+      responses:
+        '200': {description: Audit entries}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
